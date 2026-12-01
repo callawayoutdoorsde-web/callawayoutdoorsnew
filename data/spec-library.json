@@ -161,7 +161,7 @@
     "length": "32' 9\"",
     "dryWeight": 6421,
     "gvwr": 7674,
-    "sleeps": 7,
+    "sleeps": 8,
     "slides": 1,
     "hitchWeight": 674,
     "freshWater": 52,
@@ -493,6 +493,24 @@
       "Impression 28RSS",
       "Impression Fifth Wheel 28RSS",
       "28RSS"
+    ]
+  },
+  "2018|keystone|cougar 367fls": {
+    "length": "38' 1\"",
+    "dryWeight": 9998,
+    "gvwr": 12565,
+    "sleeps": 8,
+    "slides": 4,
+    "hitchWeight": 2165,
+    "freshWater": 60,
+    "grayWater": 76,
+    "verified": true,
+    "source": "RVGuide / RVUSA (Cougar East 367FLS); lower-weight spec chosen by dealer",
+    "aliases": [
+      "Cougar 367FLS",
+      "Cougar East 367FLS",
+      "Cougar Fifth Wheel 367FLS",
+      "367FLS"
     ]
   }
 }
