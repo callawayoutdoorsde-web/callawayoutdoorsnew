@@ -10,6 +10,35 @@ const clean = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/\
 export const STATIC_PAGES = ['/', '/inventory.html', '/financing.html', '/trade.html', '/service.html', '/about.html', '/contact.html', '/used-travel-trailers-delaware.html', '/used-fifth-wheels-delaware.html', '/used-toy-haulers-delaware.html', '/bunkhouse-campers-delaware.html', '/used-campers-dover-de.html', '/used-campers-milford-de.html', '/used-campers-harrington-de.html', '/used-campers-kent-county-de.html', '/rv-roof-repair-delaware.html', '/rv-slide-out-repair-delaware.html', '/rv-floor-repair-delaware.html', '/rv-service-delaware.html'];
 export function getSpecs(u, library) { return u?.verified ? u : findSpec(u, library); }
 const fmt = n => `${Number(n).toLocaleString('en-US')} lbs`;
+// Display-only tidy-up of DealerCenter casing: "Crossroads Rv" -> "Crossroads RV", "Ss331Bh" -> "SS331BH".
+// Model codes (words mixing letters and digits) are shown upper-case as manufacturers print them.
+const tidy = s => String(s ?? '').trim().split(/\s+/).map(w => /^rv$/i.test(w) ? 'RV' : (/\d/.test(w) && /[a-z]/i.test(w) ? w.toUpperCase() : w)).join(' ');
+const unitName = u => `${u.year} ${tidy(u.make)} ${tidy(u.model)}`.trim();
+const BUSINESS = {
+  '@type': 'AutoDealer', name: 'Callaway Outdoors', url: DOMAIN, telephone: '+1-302-640-5353',
+  address: {'@type': 'PostalAddress', streetAddress: '8864 S Dupont Hwy', addressLocality: 'Felton', addressRegion: 'DE', postalCode: '19943', addressCountry: 'US'}
+};
+// Search results show roughly 60 characters of a title, so keep year/make/model + location first
+// and only add the brand when it still fits.
+function pageTitle(name) {
+  const full = `${name} for Sale in Delaware | Callaway Outdoors`;
+  return full.length <= 65 ? full : `${name} for Sale in Delaware`;
+}
+// Unit-specific meta description built only from feed data and verified specs; kept under ~158 characters.
+function metaDescription(u, name, spec) {
+  let out = `Used ${name} for sale in Felton, DE for ${money(u.price)}.`;
+  const facts = [];
+  if (spec?.verified) {
+    if (spec.sleeps) facts.push(`sleeps ${spec.sleeps}`);
+    if (Number(spec.slides) > 0) facts.push(`${spec.slides} slide-out${Number(spec.slides)===1?'':'s'}`);
+    if (spec.length) facts.push(`${spec.length} long`);
+  }
+  const tails = [];
+  if (facts.length) tails.push(' ' + facts.join(', ').replace(/^./, c => c.toUpperCase()) + '.');
+  tails.push(' Photos, specs and payment estimates.', ' Financing and trades at Callaway Outdoors.');
+  for (const t of tails) if ((out + t).length <= 158) out += t;
+  return out;
+}
 
 const CUSTOM_COPY = {
   '2019-momentum-376th': `Exceptionally well-kept Grand Design Momentum 376TH with the hard-to-find front-living layout and a dedicated toy-hauler garage for a motorcycle, golf cart or other gear. Six-point automatic leveling makes setup easier, while the outdoor entertainment and kitchen area give you plenty of space to enjoy the campsite. This is a strong option for extended travel, seasonal camping or full-time RV living when you want residential-style space without giving up a garage.`,
@@ -46,7 +75,7 @@ function featureList(u, spec) {
 }
 
 function generatedCopy(u, spec) {
-  const title = `${u.year} ${u.make} ${u.model}`.trim();
+  const title = unitName(u);
   const tags = Array.isArray(u.tags) ? u.tags.filter(Boolean) : [];
   const tagText = tags.length ? ` Highlights include ${tags.slice(0,3).join(', ').toLowerCase()}.` : '';
   const specText = spec?.verified ? `${spec.sleeps ? ` It sleeps up to ${spec.sleeps}.` : ''}${spec.slides !== undefined && spec.slides !== null && String(spec.slides) !== '' ? ` It has ${spec.slides} slide-out${Number(spec.slides)===1?'':'s'}.` : ''}${spec.length ? ` Overall length is approximately ${spec.length}.` : ''}` : '';
@@ -56,12 +85,13 @@ function generatedCopy(u, spec) {
 function salesCopy(u, spec) { return CUSTOM_COPY[u.id] || generatedCopy(u, spec); }
 
 export function renderPage(u, library = {}) {
-  const title = `${u.year} ${u.make} ${u.model}`.trim();
+  const title = unitName(u);
   const canonical = urlFor(u);
-  const desc = `Used ${title} camper for sale at Callaway Outdoors in Felton, Delaware. Price ${money(u.price)}. View photos, specs and estimated payments. $0 down financing options for qualified buyers.`;
   const photo = (u.photos || []).filter(Boolean);
   const tags = Array.isArray(u.tags) ? u.tags : [];
   const spec = getSpecs(u, library);
+  const desc = metaDescription(u, title, spec);
+  const headTitle = pageTitle(title);
   const specs = spec?.verified ? [
     ['Length', spec.length], ['Dry weight', spec.dryWeight ? fmt(spec.dryWeight) : ''],
     ['GVWR', spec.gvwr ? fmt(spec.gvwr) : ''], ['Sleeps', spec.sleeps],
@@ -71,18 +101,26 @@ export function renderPage(u, library = {}) {
   const features = featureList(u, spec);
   const product = {
     '@context': 'https://schema.org', '@type': 'Product', name: title, description: copy,
-    image: photo, brand: {'@type':'Brand', name: u.make},
+    image: photo, url: canonical, brand: {'@type':'Brand', name: tidy(u.make)},
     category: u.type || 'Used RV', itemCondition: 'https://schema.org/UsedCondition',
     ...(u.stock_number || u.vin ? {sku: u.stock_number || u.vin} : {}),
     ...(u.vin ? {additionalProperty: [{'@type': 'PropertyValue', name: 'VIN', value: u.vin}]} : {}),
     offers: {'@type': 'Offer', price: u.price, priceCurrency: 'USD',
-      availability: 'https://schema.org/InStock', url: canonical,
-      seller: {'@type': 'Organization', name: 'Callaway Outdoors'}}
+      availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/UsedCondition', url: canonical,
+      seller: BUSINESS}
   };
-  const gallery = photo.length ? `<div class="gallery" data-gallery tabindex="0"><div class="galleryStage"><img class="galleryMain" src="${esc(photo[0])}" alt="${esc(title)} for sale at Callaway Outdoors" fetchpriority="high"><button class="galleryNav galleryPrev" type="button" aria-label="Previous photo">‹</button><button class="galleryNav galleryNext" type="button" aria-label="Next photo">›</button><span class="galleryCounter">1 / ${photo.length}</span></div><div class="thumbRow">${photo.map((src,i)=>`<img class="galleryThumb${i===0?' is-active':''}" data-full="${esc(src)}" src="${esc(src)}" alt="${esc(title)} photo ${i+1}" loading="${i<4?'eager':'lazy'}">`).join('')}</div></div>` : `<div class="bigPhoto">Photos coming soon</div>`;
+  // Mirrors the visible breadcrumb trail on the page.
+  const breadcrumbs = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      {'@type': 'ListItem', position: 1, name: 'Home', item: `${DOMAIN}/`},
+      {'@type': 'ListItem', position: 2, name: 'Used RV Inventory', item: `${DOMAIN}/inventory.html`},
+      {'@type': 'ListItem', position: 3, name: title, item: canonical}
+    ]
+  };
+  const gallery = photo.length ? `<div class="gallery" data-gallery tabindex="0"><div class="galleryStage"><img class="galleryMain" src="${esc(photo[0])}" alt="${esc(title)} for sale at Callaway Outdoors" fetchpriority="high"><button class="galleryNav galleryPrev" type="button" aria-label="Previous photo">‹</button><button class="galleryNav galleryNext" type="button" aria-label="Next photo">›</button><span class="galleryCounter">1 / ${photo.length}</span></div><div class="thumbRow">${photo.map((src,i)=>`<img class="galleryThumb${i===0?' is-active':''}" data-full="${esc(src)}" src="${esc(src)}" alt="${esc(title)} photo ${i+1} of ${photo.length}" loading="${i<4?'eager':'lazy'}">`).join('')}</div></div>` : `<div class="bigPhoto">Photos coming soon</div>`;
   const body = `<section class="detailHero"><div class="wrap"><div class="breadcrumb"><a href="/">Home</a> › <a href="/inventory.html">Used RV Inventory</a> › ${esc(title)}</div></div><div class="wrap detailGrid"><div>${gallery}</div><aside class="detailPanel">
     <div class="kicker">PRE-OWNED • ${esc(u.type || 'CAMPER')}</div>
-    <h1>${esc(u.year)} ${esc(u.make)}<br>${esc(u.model)}</h1>
+    <h1>${esc(u.year)} ${esc(tidy(u.make))}<br>${esc(tidy(u.model))}</h1>
     <div class="price">${money(u.price)}</div>
     <div id="seoEstimatedPayment"></div>
     <p style="font-weight:850;line-height:1.45">Straightforward pricing with $0 down options for well-qualified buyers, trades and delivery available.</p>
@@ -94,14 +132,23 @@ export function renderPage(u, library = {}) {
     </aside></div></section>
     <section class="section unitSalesSection"><div class="wrap unitSeoCopy"><div class="eyebrow darkEyebrow">ABOUT THIS CAMPER</div><h2>${esc(title)} for Sale in Delaware</h2><p class="unitSalesCopy">${esc(copy)}</p>${u.description ? `<p class="dealerCenterCopy"><strong>Dealer notes:</strong> ${esc(u.description)}</p>` : ''}<h3>Highlights</h3><div class="unitFeatureGrid">${features.map(x=>`<div>✓ ${esc(x)}</div>`).join('')}</div><div class="unitValueBox"><h3>Why buy this camper from Callaway Outdoors?</h3><p>We focus on straightforward pricing and an easier buying experience. Financing is available for qualified buyers, trades are welcome, delivery is available, and our team can help you compare this unit with other campers in stock.</p></div><div class="relatedLinks"><a href="/inventory.html">All used RVs</a><a href="/used-travel-trailers-delaware.html">Travel trailers</a><a href="/used-toy-haulers-delaware.html">Toy haulers</a><a href="/bunkhouse-campers-delaware.html">Bunkhouses</a><a href="/financing.html?price=${encodeURIComponent(u.price)}">RV financing</a><a href="/trade.html">Trade your camper</a><a href="/contact.html">Directions &amp; hours</a></div></div></section>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/">
-  <title>${esc(title)} For Sale in Delaware | Callaway Outdoors</title>
+  <title>${esc(headTitle)}</title>
   <meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="${esc(canonical)}"><meta name="theme-color" content="#101114">
   <meta property="og:type" content="product"><meta property="og:site_name" content="Callaway Outdoors">
-  <meta property="og:title" content="${esc(title)} For Sale in Delaware | Callaway Outdoors"><meta property="og:description" content="${esc(desc)}">
-  <meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(photo[0] || DOMAIN+'/assets/callaway_outdoors_site_logo.png')}">
-  <link rel="stylesheet" href="/css/styles.css"><script type="application/ld+json">${schema(product)}</script></head>
+  <meta property="og:title" content="${esc(headTitle)}"><meta property="og:description" content="${esc(desc)}">
+  <meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(photo[0] || DOMAIN+'/assets/callaway_outdoors_site_logo.png')}"><meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/css/styles.css"><script type="application/ld+json">${schema(product)}</script><script type="application/ld+json">${schema(breadcrumbs)}</script></head>
   <body>${SITE_HEADER}<main>${body}</main>${SITE_FOOTER}<script src="/js/payment.js?v=seo-v3"></script><script>if(window.CallawayPayment){document.getElementById("seoEstimatedPayment").innerHTML=window.CallawayPayment.estimate(${Number(u.price)||0});document.getElementById("seoPaymentCalculator").innerHTML=window.CallawayPayment.calculator(${Number(u.price)||0});window.CallawayPayment.bind(document);}</script><script src="/js/gallery.js" defer></script></body></html>`;
+}
+// Shown (404, noindex) when a camper URL no longer matches current inventory, e.g. after a sale.
+// Uses the normal site header/footer so shoppers can keep browsing instead of hitting a dead end.
+export function renderUnavailable() {
+  const links = [['/inventory.html','Browse all current inventory'],['/used-travel-trailers-delaware.html','Used travel trailers'],['/used-fifth-wheels-delaware.html','Used fifth wheels'],['/used-toy-haulers-delaware.html','Used toy haulers'],['/bunkhouse-campers-delaware.html','Bunkhouse campers']];
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/">
+  <title>Camper No Longer Available | Callaway Outdoors</title><meta name="robots" content="noindex,follow"><meta name="theme-color" content="#101114">
+  <link rel="stylesheet" href="/css/styles.css"></head>
+  <body>${SITE_HEADER}<main><section class="pageHero"><div class="wrap narrow"><h1>This camper is no longer available.</h1><p>That listing may have sold or the inventory link may have changed. Our current campers are listed below, or call us and we can help you find a similar floorplan.</p><div class="actions"><a class="btn red" href="/inventory.html">Shop current inventory</a><a class="btn glass" href="tel:+13026405353">Call 302-640-5353</a></div></div></section><section class="section"><div class="wrap"><div class="relatedLinks">${links.map(([h,t])=>`<a href="${h}">${t}</a>`).join('')}</div></div></section></main>${SITE_FOOTER}</body></html>`;
 }
 export function renderSitemap(items) {
   const urls = [...STATIC_PAGES.map(path => DOMAIN + path), ...items.map(urlFor)];
