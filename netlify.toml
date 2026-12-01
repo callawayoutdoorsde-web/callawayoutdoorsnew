@@ -27,6 +27,12 @@ for = "/js/*"
 [functions]
   directory = "netlify/functions"
 
+# Keep every page on its .html address (the canonical/sitemap form Google already knows).
+# Netlify's "Pretty URLs" post-processing was rewriting internal links to extensionless
+# paths (/financing instead of /financing.html), giving each page two addresses.
+[build.processing.html]
+  pretty_urls = false
+
 # Serve the inventory page at /inventory while keeping /inventory in the address bar.
 # Keep these BEFORE the /inventory/* camper-detail rewrite.
 [[redirects]]

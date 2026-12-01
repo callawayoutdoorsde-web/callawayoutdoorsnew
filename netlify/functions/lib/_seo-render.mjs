@@ -7,7 +7,7 @@ const money = n => '$' + Number(n).toLocaleString('en-US', {maximumFractionDigit
 const urlFor = u => `${DOMAIN}/inventory/${encodeURIComponent(u.id)}.html`;
 const schema = x => JSON.stringify(x).replace(/</g, '\\u003c');
 const clean = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/\b(recreational vehicles|rv company|rv co|rv)\b/g, '').replace(/[^a-z0-9]+/g, '');
-export const STATIC_PAGES = ['/', '/inventory.html', '/financing.html', '/trade.html', '/service.html', '/about.html', '/contact.html', '/used-travel-trailers-delaware.html', '/used-fifth-wheels-delaware.html', '/used-toy-haulers-delaware.html', '/bunkhouse-campers-delaware.html', '/used-campers-dover-de.html', '/used-campers-milford-de.html', '/used-campers-harrington-de.html', '/used-campers-kent-county-de.html', '/rv-roof-repair-delaware.html', '/rv-slide-out-repair-delaware.html', '/rv-floor-repair-delaware.html', '/rv-service-delaware.html'];
+export const STATIC_PAGES = ['/', '/inventory.html', '/financing.html', '/trade.html', '/service.html', '/about.html', '/contact.html', '/used-travel-trailers-delaware.html', '/used-fifth-wheels-delaware.html', '/used-toy-haulers-delaware.html', '/bunkhouse-campers-delaware.html', '/used-campers-dover-de.html', '/used-campers-milford-de.html', '/used-campers-harrington-de.html', '/used-campers-kent-county-de.html', '/used-campers-delmarva-eastern-shore.html', '/rv-roof-repair-delaware.html', '/rv-slide-out-repair-delaware.html', '/rv-floor-repair-delaware.html', '/rv-service-delaware.html'];
 export function getSpecs(u, library) { return u?.verified ? u : findSpec(u, library); }
 const fmt = n => `${Number(n).toLocaleString('en-US')} lbs`;
 // Display-only tidy-up of DealerCenter casing: "Crossroads Rv" -> "Crossroads RV", "Ss331Bh" -> "SS331BH".
@@ -167,7 +167,7 @@ export function renderPage(u, library = {}) {
   <meta property="og:type" content="product"><meta property="og:site_name" content="Callaway Outdoors">
   <meta property="og:title" content="${esc(headTitle)}"><meta property="og:description" content="${esc(desc)}">
   <meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(photo[0] || DOMAIN+'/assets/callaway_outdoors_site_logo.png')}"><meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="/css/styles.css?v=mobile-20261201"><script type="application/ld+json">${schema(product)}</script><script type="application/ld+json">${schema(breadcrumbs)}</script></head>
+  <link rel="stylesheet" href="/css/styles.css?v=20261201b"><script type="application/ld+json">${schema(product)}</script><script type="application/ld+json">${schema(breadcrumbs)}</script></head>
   <body>${SITE_HEADER}<main>${body}</main>${SITE_FOOTER}<script src="/js/payment.js?v=seo-v3"></script><script>if(window.CallawayPayment){document.getElementById("seoEstimatedPayment").innerHTML=window.CallawayPayment.estimate(${Number(u.price)||0});document.getElementById("seoPaymentCalculator").innerHTML=window.CallawayPayment.calculator(${Number(u.price)||0});window.CallawayPayment.bind(document);}</script><script src="/js/gallery.js" defer></script></body></html>`;
 }
 // Shown (404, noindex) when a camper URL no longer matches current inventory, e.g. after a sale.
@@ -176,7 +176,7 @@ export function renderUnavailable() {
   const links = [['/inventory.html','Browse all current inventory'],['/used-travel-trailers-delaware.html','Used travel trailers'],['/used-fifth-wheels-delaware.html','Used fifth wheels'],['/used-toy-haulers-delaware.html','Used toy haulers'],['/bunkhouse-campers-delaware.html','Bunkhouse campers']];
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/">
   <title>Camper No Longer Available | Callaway Outdoors</title><meta name="robots" content="noindex,follow"><meta name="theme-color" content="#101114">
-  <link rel="stylesheet" href="/css/styles.css?v=mobile-20261201"></head>
+  <link rel="stylesheet" href="/css/styles.css?v=20261201b"></head>
   <body>${SITE_HEADER}<main><section class="pageHero"><div class="wrap narrow"><h1>This camper is no longer available.</h1><p>That listing may have sold or the inventory link may have changed. Our current campers are listed below, or call us and we can help you find a similar floorplan.</p><div class="actions"><a class="btn red" href="/inventory.html">Shop current inventory</a><a class="btn glass" href="tel:+13026405353">Call 302-640-5353</a></div></div></section><section class="section"><div class="wrap"><div class="relatedLinks">${links.map(([h,t])=>`<a href="${h}">${t}</a>`).join('')}</div></div></section></main>${SITE_FOOTER}</body></html>`;
 }
 export function renderSitemap(items) {
