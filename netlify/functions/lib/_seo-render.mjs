@@ -179,8 +179,12 @@ export function renderUnavailable() {
   <link rel="stylesheet" href="/css/styles.css?v=20261201b"></head>
   <body>${SITE_HEADER}<main><section class="pageHero"><div class="wrap narrow"><h1>This camper is no longer available.</h1><p>That listing may have sold or the inventory link may have changed. Our current campers are listed below, or call us and we can help you find a similar floorplan.</p><div class="actions"><a class="btn red" href="/inventory.html">Shop current inventory</a><a class="btn glass" href="tel:+13026405353">Call 302-640-5353</a></div></div></section><section class="section"><div class="wrap"><div class="relatedLinks">${links.map(([h,t])=>`<a href="${h}">${t}</a>`).join('')}</div></div></section></main>${SITE_FOOTER}</body></html>`;
 }
+// lastmod only where the feed gives a real change date (DealerCenter LatestPhotoModifiedDate);
+// static pages get none rather than an invented date.
+const lastmodFor = u => { const d = new Date(u?.latest_photo_modified || ''); return isNaN(d) || d.getFullYear() < 2000 ? '' : d.toISOString().slice(0,10); };
 export function renderSitemap(items) {
-  const urls = [...STATIC_PAGES.map(path => DOMAIN + path), ...items.map(urlFor)];
-  const unique = [...new Set(urls)];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${unique.map(url => `  <url><loc>${esc(url)}</loc></url>`).join('\n')}\n</urlset>\n`;
+  const entries = new Map();
+  for (const path of STATIC_PAGES) entries.set(DOMAIN + path, '');
+  for (const u of items) entries.set(urlFor(u), lastmodFor(u));
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...entries].map(([url, mod]) => `  <url><loc>${esc(url)}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
 }

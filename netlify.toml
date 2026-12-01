@@ -35,17 +35,208 @@ for = "/js/*"
 
 # Serve the inventory page at /inventory while keeping /inventory in the address bar.
 # Keep these BEFORE the /inventory/* camper-detail rewrite.
+# One address per page (Search Console found /inventory, /inventory/ and /inventory.html all indexed).
+# Permanent redirects to the canonical .html form. Keep these BEFORE the /inventory/* camper-detail route.
 [[redirects]]
   from = "/inventory"
   to = "/inventory.html"
-  status = 200
+  status = 301
   force = true
 
 [[redirects]]
   from = "/inventory/"
   to = "/inventory.html"
-  status = 200
+  status = 301
   force = true
+
+[[redirects]]
+  from = "/about"
+  to = "/about.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/trade"
+  to = "/trade.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/financing"
+  to = "/financing.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/contact"
+  to = "/contact.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/service"
+  to = "/service.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/used-travel-trailers-delaware"
+  to = "/used-travel-trailers-delaware.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/used-fifth-wheels-delaware"
+  to = "/used-fifth-wheels-delaware.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/used-toy-haulers-delaware"
+  to = "/used-toy-haulers-delaware.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/bunkhouse-campers-delaware"
+  to = "/bunkhouse-campers-delaware.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/used-campers-dover-de"
+  to = "/used-campers-dover-de.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/used-campers-milford-de"
+  to = "/used-campers-milford-de.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/used-campers-harrington-de"
+  to = "/used-campers-harrington-de.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/used-campers-kent-county-de"
+  to = "/used-campers-kent-county-de.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/used-campers-delmarva-eastern-shore"
+  to = "/used-campers-delmarva-eastern-shore.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/areas-we-serve"
+  to = "/areas-we-serve.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/rv-roof-repair-delaware"
+  to = "/rv-roof-repair-delaware.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/rv-slide-out-repair-delaware"
+  to = "/rv-slide-out-repair-delaware.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/rv-floor-repair-delaware"
+  to = "/rv-floor-repair-delaware.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/rv-service-delaware"
+  to = "/rv-service-delaware.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/index"
+  to = "/"
+  status = 301
+  force = true
+
+# Old WordPress-era URLs still in Google (Search Console "Not found (404)", Dec 2026).
+# Pages with no current equivalent (privacy-policy, apparel-merch) are left to 404.
+[[redirects]]
+  from = "/about-us"
+  to = "/about.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/contact-us"
+  to = "/contact.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/apply-online"
+  to = "/financing.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/apply-online/*"
+  to = "/financing.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/sell-your-unit"
+  to = "/trade.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/car-finder"
+  to = "/inventory.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/vehicle-special"
+  to = "/inventory.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/vehicle-special/*"
+  to = "/inventory.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/testimonials"
+  to = "/about.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/warranty"
+  to = "/service.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/inventory/:make/:model/:id"
+  to = "/inventory.html"
+  status = 301
+  force = true
+
 
 # Individual camper links use /inventory/<slug>.html, handled by
 # netlify/functions/rv-page.mjs via its function config path.

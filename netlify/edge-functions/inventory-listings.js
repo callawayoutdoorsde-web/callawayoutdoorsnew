@@ -4,6 +4,8 @@
 // If the feed is slow or unavailable, the original page is returned unchanged.
 
 const LISTS = {
+  '/': {mode: 'featured'},
+  '/index.html': {mode: 'featured'},
   '/inventory.html': {mode: 'inventory'},
   '/used-travel-trailers-delaware.html': {filter: 'travel-trailer', heading: 'Used travel trailers in stock now', none: 'travel trailers'},
   '/used-fifth-wheels-delaware.html': {filter: 'fifth-wheel', heading: 'Used fifth wheels in stock now', none: 'fifth wheels'},
@@ -46,7 +48,7 @@ function card(u) {
 }
 
 export default async (request, context) => {
-  const path = new URL(request.url).pathname.replace(/\/$/, '');
+  const path = new URL(request.url).pathname.replace(/(.)\/$/, '$1');
   const conf = LISTS[path === '/inventory' ? '/inventory.html' : path];
   const response = await context.next();
   if (!conf || response.status !== 200 || !(response.headers.get('content-type') || '').includes('text/html')) return passthrough(response);
@@ -62,7 +64,12 @@ export default async (request, context) => {
   let html = await response.text();
   const sorted = [...items].sort((a, b) => Number(b.year) - Number(a.year) || Number(b.price) - Number(a.price));
 
-  if (conf.mode === 'inventory') {
+  if (conf.mode === 'featured') {
+    // Homepage: server-render up to 6 featured units (the same pick js/app.js makes) so the homepage links to campers.
+    const picks = sorted.filter(u => u.featured);
+    const list = (picks.length ? picks : sorted).slice(0, 6);
+    html = html.replace('<div class="grid" id="featuredGrid"></div>', `<div class="grid" id="featuredGrid">${list.map(card).join('')}</div>`);
+  } else if (conf.mode === 'inventory') {
     html = html.replace('<div class="grid" id="inventoryGrid"></div>', `<div class="grid" id="inventoryGrid">${sorted.map(card).join('')}</div>`)
                .replace('id="count">Loading inventory…<', `id="count">${sorted.length} units in stock<`);
   } else if (html.includes(MARKER)) {
@@ -83,7 +90,7 @@ export default async (request, context) => {
 };
 
 export const config = {
-  path: Object.keys(LISTS).flatMap(p => [p, p.replace(/\.html$/, '')]),
+  path: [...new Set(Object.keys(LISTS).flatMap(p => [p, p.replace(/\.html$/, '')]))].filter(p => p && p !== '/index'),
   cache: 'manual',
   onError: 'bypass'
 };
