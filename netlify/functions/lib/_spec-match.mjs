@@ -1,5 +1,7 @@
 const clean = s => String(s || '').toLowerCase().replace(/&/g,'and').replace(/\b(recreational vehicles|rv company|rv co|rv)\b/g,'').replace(/[^a-z0-9]+/g,'').trim();
-const makeClean = s => clean(s);
+// DealerCenter brand names vary ("Keystone RV", "Prime Time Mfg.", "Cherokee by Forest River", "K-Z");
+// reduce them to the manufacturer name used in data/spec-library.json.
+const makeClean = s => { const c = clean(s).replace(/(mfg|manufacturing|inc)$/,''); return c.includes('forestriver') ? 'forestriver' : c; };
 const candidates = u => [u.model, u.trim, `${u.model || ''} ${u.trim || ''}`].map(clean).filter(Boolean);
 export function findSpec(u, lib = {}) {
   const y = String(u.year || '');

@@ -55,6 +55,13 @@ export function parseDealerCenterCsv(text) {
     };
   }).filter(r => r.year && r.make && r.price > 0 && r.photos.length);
 }
+// RV type for units that are not in data/inventory.json, read from DealerCenter's own model name
+// (e.g. "Cougar Fifth Wheel 367FLS", "Salem FSX Toy Hauler 260RT", "Impact Fifth Wheel TH 359").
+export function typeFromName(name='') {
+  const n = ` ${String(name).toLowerCase()} `;
+  const fifth = /fifth wheel|5th wheel/.test(n), toy = /toy hauler|\sth\s/.test(n);
+  return fifth && toy ? 'Toy Hauler Fifth Wheel' : fifth ? 'Fifth Wheel' : toy ? 'Toy Hauler' : 'Travel Trailer';
+}
 export function mergeInventory(feed, base) {
   const used = new Set(), ids = new Set();
   return feed.map(r => {
@@ -64,13 +71,16 @@ export function mergeInventory(feed, base) {
     if (i >= 0) used.add(i);
     let u = i >= 0 ? {...base[i]} : {
       id: `${r.year}-${clean(r.make).slice(0,18)}-${clean(r.trim || r.model).slice(0,24)}`,
-      type: 'Travel Trailer', tags: [], featured: false, condition: 'Used', location: 'Felton, Delaware'
+      type: typeFromName(`${r.model} ${r.trim}`), tags: [], featured: false, condition: 'Used', location: 'Felton, Delaware'
     };
     u.make = r.make || u.make;
     u.model = `${r.model || ''} ${r.trim || ''}`.trim() || u.model;
     Object.assign(u, {year:r.year, price:r.price, photos:r.photos, vin:r.vin, stock_number:r.stock_number,
       vehicle_id:r.vehicle_id, description:r.description || u.description || '', equipment_code:r.equipment_code || '',
       latest_photo_modified:r.latest_photo_modified || ''});
+    // DealerCenter's model name is authoritative when it says fifth wheel / toy hauler.
+    const named = typeFromName(`${r.model} ${r.trim}`);
+    if (named !== 'Travel Trailer' && (!u.type || u.type === 'Travel Trailer')) u.type = named;
     if (ids.has(u.id)) u.id += '-' + clean(r.stock_number || r.vin || r.vehicle_id).slice(-8);
     ids.add(u.id);
     return u;

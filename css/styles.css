@@ -218,3 +218,26 @@
 }
 
 .seoLandingCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}.seoLandingCards .contentCard{margin:0;display:block}.seoLandingCards h3{margin:0 0 8px}.seoLandingCards p{font-size:.9rem;margin:0 0 12px}@media(max-width:700px){.seoLandingCards{grid-template-columns:1fr}}
+
+/* Call & text header buttons (from the Nov 19 call/text update, which was uploaded to css/css/ by mistake) */
+.contactQuickActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.contactQuickActions .btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;white-space:nowrap;font-size:13px}.contactText{background:#e91d2b!important;color:#fff!important;border:1px solid #e91d2b!important}
+/* Mobile flow update (Dec 2026) */
+.links a{white-space:nowrap}.contactQuickActions{flex-wrap:nowrap}
+@media(max-width:1340px){.links{gap:16px;font-size:13px}.logoBrand img{width:230px}.contactQuickActions .btn{padding:9px 10px;font-size:12px}}
+@media(max-width:1100px){
+.navin{flex-wrap:wrap;min-height:0;padding-top:8px}
+.nav .links{display:flex;order:3;width:100%;gap:22px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;white-space:nowrap;font-size:13px;padding:11px 0 12px;margin-top:6px;border-top:1px solid var(--line)}
+.nav .links::-webkit-scrollbar{display:none}
+}
+@media(max-width:640px){
+.contactQuickActions{display:none}
+.mobileBar{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.mobileBar a{min-width:0;min-height:56px;padding:0 4px;text-align:center}
+.mobileBar .textMobile{background:#111318;color:#fff}
+.inventoryHero{padding:30px 0}
+.inventoryHeroActions{flex-direction:row!important;margin-top:16px}.inventoryHeroActions .btn{flex:1;padding:12px 8px;font-size:14px}
+.filters{grid-template-columns:1fr 1fr;gap:8px}.filters .search{grid-column:1/-1}.filters #sort{grid-column:1/-1}
+.detailHero{padding:16px 0 28px}.detailHero .breadcrumb{font-size:12px;margin-bottom:10px}
+.galleryMain{height:250px}
+.unitContactActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.unitContactActions .btn{width:100%;justify-content:center;text-align:center;padding:13px 8px}.unitContactActions .btn.red{grid-column:1/-1}
+}
