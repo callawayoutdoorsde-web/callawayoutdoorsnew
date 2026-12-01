@@ -161,7 +161,7 @@
     "length": "32' 9\"",
     "dryWeight": 6421,
     "gvwr": 7674,
-    "sleeps": 7,
+    "sleeps": 8,
     "slides": 1,
     "hitchWeight": 674,
     "freshWater": 52,
@@ -282,8 +282,8 @@
   },
   "2020|venture rv|sporttrek 302vrb": {
     "length": "33' 6\"",
-    "dryWeight": 7270,
-    "gvwr": 8300,
+    "dryWeight": 7490,
+    "gvwr": 9280,
     "sleeps": 4,
     "slides": 2,
     "hitchWeight": 960,
@@ -291,7 +291,7 @@
     "grayWater": 64,
     "blackWater": 32,
     "verified": true,
-    "source": "RVUSA / Venture RV brochure",
+    "source": "Venture RV 2020 STT302VRB spec page / RVUSA",
     "aliases": [
       "SportTrek 302VRB",
       "SportTrek Touring 302VRB",
@@ -304,7 +304,7 @@
     "length": "44' 1\"",
     "dryWeight": 16290,
     "gvwr": 20000,
-    "sleeps": 11,
+    "sleeps": 8,
     "slides": 3,
     "hitchWeight": 3540,
     "freshWater": 100,
@@ -476,6 +476,41 @@
     "aliases": [
       "Impact 359",
       "359"
+    ]
+  },
+  "2019|forest river|impression 28rss": {
+    "length": "32' 3\"",
+    "dryWeight": 8605,
+    "sleeps": 5,
+    "slides": 3,
+    "hitchWeight": 1441,
+    "freshWater": 60,
+    "grayWater": 73,
+    "blackWater": 39,
+    "verified": true,
+    "source": "Forest River 2018 Impression brochure / JD Power / dealer spec sheet",
+    "aliases": [
+      "Impression 28RSS",
+      "Impression Fifth Wheel 28RSS",
+      "28RSS"
+    ]
+  },
+  "2018|keystone|cougar 367fls": {
+    "length": "38' 1\"",
+    "dryWeight": 9998,
+    "gvwr": 12565,
+    "sleeps": 8,
+    "slides": 4,
+    "hitchWeight": 2165,
+    "freshWater": 60,
+    "grayWater": 76,
+    "verified": true,
+    "source": "RVGuide / RVUSA (Cougar East 367FLS); lower-weight spec chosen by dealer",
+    "aliases": [
+      "Cougar 367FLS",
+      "Cougar East 367FLS",
+      "Cougar Fifth Wheel 367FLS",
+      "367FLS"
     ]
   }
 }

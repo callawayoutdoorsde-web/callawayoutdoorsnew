@@ -1,5 +1,5 @@
 import { loadInventory } from './lib/_inventory-data.mjs';
-import { renderPage } from './lib/_seo-render.mjs';
+import { renderPage, renderUnavailable } from './lib/_seo-render.mjs';
 
 const html = {'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300'};
 const clean = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -30,7 +30,7 @@ function legacyMatch(items, slug) {
   return bestScore >= Math.min(2, meaningful.length) ? best : null;
 }
 
-const unavailablePage = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Camper not available | Callaway Outdoors</title><style>body{font-family:Arial,sans-serif;margin:0;background:#f5f5f5;color:#111}.box{max-width:720px;margin:10vh auto;background:#fff;padding:42px;border-radius:18px;box-shadow:0 8px 30px #0001}h1{margin-top:0}.btn{display:inline-block;background:#e81f2f;color:#fff;text-decoration:none;padding:14px 20px;border-radius:9px;font-weight:700}</style></head><body><main class="box"><h1>This camper is no longer available.</h1><p>That listing may have sold or the inventory link may have changed. Browse our current campers to see what is available now.</p><a class="btn" href="/inventory.html">Browse current inventory</a></main></body></html>`;
+const unavailablePage = renderUnavailable();
 
 export default async (request, context) => {
   const url = new URL(request.url);
