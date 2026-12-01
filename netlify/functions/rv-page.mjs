@@ -47,7 +47,12 @@ export default async (request, context) => {
   try {
     const {items, stale} = await loadInventory(request);
     let u = items.find(x => normalizeSlug(x.id) === slug);
-    if (!u) u = legacyMatch(items, slug);
+    if (!u) {
+      // Old-format URL (e.g. /inventory/2020-impact-359.html) for a unit still in stock:
+      // send it permanently to the unit's current address instead of serving a duplicate copy.
+      const match = legacyMatch(items, slug);
+      if (match) return new Response(null, {status:301, headers:{location:`/inventory/${encodeURIComponent(match.id)}.html`, 'cache-control':'public, max-age=300'}});
+    }
 
     if (!u) {
       return new Response(unavailablePage, {status:404, headers:{...html,'cache-control':'no-store','x-robots-tag':'noindex'}});
