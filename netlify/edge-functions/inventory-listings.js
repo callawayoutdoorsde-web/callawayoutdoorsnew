@@ -25,7 +25,8 @@ const tidy = s => String(s ?? '').trim().split(/\s+/).map(w => /^rv$/i.test(w) ?
 const money = n => '$' + Number(n).toLocaleString('en-US', {maximumFractionDigits: 0});
 const code = s => (String(s || '').toUpperCase().match(/[A-Z]*\d+[A-Z0-9]*/g) || []).pop() || '';
 // Bunkhouse floorplans whose code doesn't say so (e.g. Campsite Reserve 26CJ is a rear-bunkhouse layout).
-const EXTRA_BUNKHOUSE = new Set(['26CJ']);
+// Cherokee 324TS confirmed by the dealer (Dec 2026).
+const EXTRA_BUNKHOUSE = new Set(['26CJ', '324TS']);
 const isBunkhouse = u => (u.tags || []).includes('Bunkhouse') || /BH|BQ|BK|BUD/.test(code(u.model)) || EXTRA_BUNKHOUSE.has(code(u.model));
 const MATCH = {
   'all': () => true,
