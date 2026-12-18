@@ -136,6 +136,8 @@ export function renderPage(u, library = {}) {
     ...(u.vin ? {additionalProperty: [{'@type': 'PropertyValue', name: 'VIN', value: u.vin}]} : {}),
     offers: {'@type': 'Offer', price: u.price, priceCurrency: 'USD',
       availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/UsedCondition', url: canonical,
+      // Dealer policy (Dec 2026): returns are not accepted. Shown on the page in the "Returns" box.
+      hasMerchantReturnPolicy: {'@type': 'MerchantReturnPolicy', applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted'},
       seller: BUSINESS}
   };
   // Mirrors the visible breadcrumb trail on the page.
@@ -155,7 +157,7 @@ export function renderPage(u, library = {}) {
     <p style="font-weight:850;line-height:1.45">Straightforward pricing with $0 down options for well-qualified buyers, trades and delivery available.</p>
     <div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
     ${specs.length ? `<div class="verifiedSpecs"><div class="verifiedSpecsHead"><strong>Verified model specifications</strong><span>Matched by year / make / model</span></div><div class="specDataGrid">${specs.map(([k,v])=>`<div class="specDataItem"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join('')}</div><p class="specDisclaimer">Manufacturer/base-model specifications. Options and production changes may affect actual figures. Verify the unit data plate before towing.</p></div>` : ''}
-    <div class="specs"><div class="spec"><strong>Condition</strong><br><span class="meta">Pre-owned</span></div><div class="spec"><strong>Location</strong><br><span class="meta">Felton, Delaware</span></div>${u.stock_number ? `<div class="spec"><strong>Stock #</strong><br><span class="meta">${esc(u.stock_number)}</span></div>` : ''}${u.vin ? `<div class="spec"><strong>VIN</strong><br><span class="meta">${esc(u.vin)}</span></div>` : ''}<div class="spec"><strong>Financing</strong><br><span class="meta">$0 down options*</span></div><div class="spec"><strong>Trades</strong><br><span class="meta">Welcome</span></div></div>
+    <div class="specs"><div class="spec"><strong>Condition</strong><br><span class="meta">Pre-owned</span></div><div class="spec"><strong>Location</strong><br><span class="meta">Felton, Delaware</span></div>${u.stock_number ? `<div class="spec"><strong>Stock #</strong><br><span class="meta">${esc(u.stock_number)}</span></div>` : ''}${u.vin ? `<div class="spec"><strong>VIN</strong><br><span class="meta">${esc(u.vin)}</span></div>` : ''}<div class="spec"><strong>Financing</strong><br><span class="meta">$0 down options*</span></div><div class="spec"><strong>Trades</strong><br><span class="meta">Welcome</span></div><div class="spec"><strong>Returns</strong><br><span class="meta">Not accepted</span></div><div class="spec"><strong>Service contracts</strong><br><span class="meta">Available, up to 72 months</span></div></div>
     <div class="actions unitContactActions"><a class="btn red" href="tel:+13026405353">☎ Call (302) 640-5353</a><a class="btn light" href="sms:+13022717045">▤ Text 302-271-7045</a><a class="btn light" href="/financing.html?price=${encodeURIComponent(u.price)}">Financing options</a></div><div id="seoPaymentCalculator"></div>
     <p class="notice">*$0 down subject to lender approval and qualification. Taxes, title and registration may apply. Inventory and pricing subject to prior sale.</p>
     </aside></div></section>
