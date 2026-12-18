@@ -59,7 +59,8 @@ export function parseDealerCenterCsv(text) {
 // (e.g. "Cougar Fifth Wheel 367FLS", "Salem FSX Toy Hauler 260RT", "Impact Fifth Wheel TH 359").
 export function typeFromName(name='') {
   const n = ` ${String(name).toLowerCase()} `;
-  const fifth = /fifth wheel|5th wheel/.test(n), toy = /toy hauler|\sth\s/.test(n);
+  // Model lines that are fifth wheels even when DealerCenter's name doesn't say so (confirmed by the dealer).
+  const fifth = /fifth wheel|5th wheel|\sgateway\s/.test(n), toy = /toy hauler|\sth\s/.test(n);
   return fifth && toy ? 'Toy Hauler Fifth Wheel' : fifth ? 'Fifth Wheel' : toy ? 'Toy Hauler' : 'Travel Trailer';
 }
 export function mergeInventory(feed, base) {

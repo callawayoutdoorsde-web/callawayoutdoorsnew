@@ -15,6 +15,7 @@ const LISTS = {
   '/used-campers-milford-de.html': {filter: 'all', heading: 'Campers in stock near Milford', limit: 12},
   '/used-campers-harrington-de.html': {filter: 'all', heading: 'Campers in stock near Harrington', limit: 12},
   '/used-campers-kent-county-de.html': {filter: 'all', heading: 'Campers in stock in Kent County', limit: 12},
+  '/specials.html': {filter: 'bunkhouse-travel-trailer', heading: 'Bunkhouse travel trailers in stock now', none: 'bumper-pull bunkhouse travel trailers'},
   '/used-campers-delmarva-eastern-shore.html': {filter: 'all', heading: 'Campers in stock now in Felton', limit: 12}
 };
 const MARKER = '<!--inventory-list-->';
@@ -23,13 +24,18 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const tidy = s => String(s ?? '').trim().split(/\s+/).map(w => /^rv$/i.test(w) ? 'RV' : (/\d/.test(w) && /[a-z]/i.test(w) ? w.toUpperCase() : w)).join(' ');
 const money = n => '$' + Number(n).toLocaleString('en-US', {maximumFractionDigits: 0});
 const code = s => (String(s || '').toUpperCase().match(/[A-Z]*\d+[A-Z0-9]*/g) || []).pop() || '';
-const isBunkhouse = u => (u.tags || []).includes('Bunkhouse') || /BH|BQ|BK|BUD/.test(code(u.model));
+// Bunkhouse floorplans whose code doesn't say so (e.g. Campsite Reserve 26CJ is a rear-bunkhouse layout).
+// Cherokee 324TS confirmed by the dealer (Dec 2026).
+const EXTRA_BUNKHOUSE = new Set(['26CJ', '324TS']);
+const isBunkhouse = u => (u.tags || []).includes('Bunkhouse') || /BH|BQ|BK|BUD/.test(code(u.model)) || EXTRA_BUNKHOUSE.has(code(u.model));
 const MATCH = {
   'all': () => true,
   'travel-trailer': u => (u.type || 'Travel Trailer') === 'Travel Trailer',
   'fifth-wheel': u => /Fifth Wheel/.test(u.type || ''),
   'toy-hauler': u => /Toy Hauler/.test(u.type || ''),
-  'bunkhouse': isBunkhouse
+  'bunkhouse': isBunkhouse,
+  // Bunkhouse Blowout Sale: bumper-pull bunkhouse travel trailers only (fifth wheels and toy haulers excluded).
+  'bunkhouse-travel-trailer': u => isBunkhouse(u) && (u.type || 'Travel Trailer') === 'Travel Trailer'
 };
 
 // Unchanged page, marked so Netlify never caches a copy without the listings.
