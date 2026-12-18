@@ -14,6 +14,17 @@ const fmt = n => `${Number(n).toLocaleString('en-US')} lbs`;
 // Model codes (words mixing letters and digits) are shown upper-case as manufacturers print them.
 const tidy = s => String(s ?? '').trim().split(/\s+/).map(w => /^rv$/i.test(w) ? 'RV' : (/\d/.test(w) && /[a-z]/i.test(w) ? w.toUpperCase() : w)).join(' ');
 const unitName = u => `${u.year} ${tidy(u.make)} ${tidy(u.model)}`.trim();
+// Dealer delivery terms (Dec 2026): $4.50 per one-way mile, up to 500 miles from Felton (max $2,250),
+// scheduled 3 to 30 days after purchase at the customer's choice. States as chosen by the dealer.
+const DELIVERY_STATES = ['DE','MD','DC','VA','PA','NJ','WV','NY','CT','RI','MA','NC','OH'];
+const SHIPPING_DETAILS = {
+  '@type': 'OfferShippingDetails',
+  shippingRate: {'@type': 'MonetaryAmount', maxValue: 2250, currency: 'USD'},
+  shippingDestination: DELIVERY_STATES.map(r => ({'@type': 'DefinedRegion', addressCountry: 'US', addressRegion: r})),
+  deliveryTime: {'@type': 'ShippingDeliveryTime',
+    handlingTime: {'@type': 'QuantitativeValue', minValue: 3, maxValue: 30, unitCode: 'DAY'},
+    transitTime: {'@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY'}}
+};
 const BUSINESS = {
   '@type': 'AutoDealer', name: 'Callaway Outdoors', url: DOMAIN, telephone: '+1-302-640-5353',
   address: {'@type': 'PostalAddress', streetAddress: '8864 S Dupont Hwy', addressLocality: 'Felton', addressRegion: 'DE', postalCode: '19943', addressCountry: 'US'}
@@ -138,6 +149,8 @@ export function renderPage(u, library = {}) {
       availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/UsedCondition', url: canonical,
       // Dealer policy (Dec 2026): returns are not accepted. Shown on the page in the "Returns" box.
       hasMerchantReturnPolicy: {'@type': 'MerchantReturnPolicy', applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted'},
+      // Shown on the page in the "Delivery" box.
+      shippingDetails: SHIPPING_DETAILS,
       seller: BUSINESS}
   };
   // Mirrors the visible breadcrumb trail on the page.
@@ -157,7 +170,7 @@ export function renderPage(u, library = {}) {
     <p style="font-weight:850;line-height:1.45">Straightforward pricing with $0 down options for well-qualified buyers, trades and delivery available.</p>
     <div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
     ${specs.length ? `<div class="verifiedSpecs"><div class="verifiedSpecsHead"><strong>Verified model specifications</strong><span>Matched by year / make / model</span></div><div class="specDataGrid">${specs.map(([k,v])=>`<div class="specDataItem"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join('')}</div><p class="specDisclaimer">Manufacturer/base-model specifications. Options and production changes may affect actual figures. Verify the unit data plate before towing.</p></div>` : ''}
-    <div class="specs"><div class="spec"><strong>Condition</strong><br><span class="meta">Pre-owned</span></div><div class="spec"><strong>Location</strong><br><span class="meta">Felton, Delaware</span></div>${u.stock_number ? `<div class="spec"><strong>Stock #</strong><br><span class="meta">${esc(u.stock_number)}</span></div>` : ''}${u.vin ? `<div class="spec"><strong>VIN</strong><br><span class="meta">${esc(u.vin)}</span></div>` : ''}<div class="spec"><strong>Financing</strong><br><span class="meta">$0 down options*</span></div><div class="spec"><strong>Trades</strong><br><span class="meta">Welcome</span></div><div class="spec"><strong>Returns</strong><br><span class="meta">Not accepted</span></div><div class="spec"><strong>Service contracts</strong><br><span class="meta">Available, up to 72 months</span></div></div>
+    <div class="specs"><div class="spec"><strong>Condition</strong><br><span class="meta">Pre-owned</span></div><div class="spec"><strong>Location</strong><br><span class="meta">Felton, Delaware</span></div>${u.stock_number ? `<div class="spec"><strong>Stock #</strong><br><span class="meta">${esc(u.stock_number)}</span></div>` : ''}${u.vin ? `<div class="spec"><strong>VIN</strong><br><span class="meta">${esc(u.vin)}</span></div>` : ''}<div class="spec"><strong>Financing</strong><br><span class="meta">$0 down options*</span></div><div class="spec"><strong>Trades</strong><br><span class="meta">Welcome</span></div><div class="spec"><strong>Returns</strong><br><span class="meta">Not accepted</span></div><div class="spec"><strong>Service contracts</strong><br><span class="meta">Available, up to 72 months</span></div><div class="spec" style="grid-column:1/-1"><strong>Delivery</strong><br><span class="meta">$4.50 per mile, up to 500 miles from Felton. Scheduled 3 to 30 days after purchase, your choice.</span></div></div>
     <div class="actions unitContactActions"><a class="btn red" href="tel:+13026405353">☎ Call (302) 640-5353</a><a class="btn light" href="sms:+13022717045">▤ Text 302-271-7045</a><a class="btn light" href="/financing.html?price=${encodeURIComponent(u.price)}">Financing options</a></div><div id="seoPaymentCalculator"></div>
     <p class="notice">*$0 down subject to lender approval and qualification. Taxes, title and registration may apply. Inventory and pricing subject to prior sale.</p>
     </aside></div></section>
