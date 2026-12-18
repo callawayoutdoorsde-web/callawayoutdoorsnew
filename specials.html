@@ -19,6 +19,30 @@
 <p>Don't miss your opportunity to secure your family's next camper at an exceptional price.</p>
 </div></section>
 <div id="qualifying"></div><!--inventory-list-->
+<script>
+// Backup for the qualifying-camper list. Normally the server adds it (netlify/edge-functions/inventory-listings.js);
+// if it is missing (e.g. on a login-protected preview, or a feed hiccup), build the same list in the browser.
+// Keep the rules in step with the edge function: bumper-pull bunkhouse travel trailers only.
+(function(){
+  if (document.querySelector('.inventoryListSection')) return;
+  var anchor = document.getElementById('qualifying'); if (!anchor) return;
+  var EXTRA = {'26CJ':1, '324TS':1};
+  function code(s){ var m = String(s||'').toUpperCase().match(/[A-Z]*\d+[A-Z0-9]*/g); return m ? m[m.length-1] : ''; }
+  function tidy(s){ return String(s||'').trim().split(/\s+/).map(function(w){ return /^rv$/i.test(w) ? 'RV' : (/\d/.test(w) && /[a-z]/i.test(w) ? w.toUpperCase() : w); }).join(' '); }
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function qualifies(u){ var c = code(u.model); var bunk = (u.tags||[]).indexOf('Bunkhouse') > -1 || /BH|BQ|BK|BUD/.test(c) || EXTRA[c]; return bunk && (u.type || 'Travel Trailer') === 'Travel Trailer'; }
+  fetch('/api/inventory').then(function(r){ return r.ok ? r.json() : []; }).then(function(items){
+    if (!Array.isArray(items) || !items.length) return;
+    var list = items.filter(qualifies).sort(function(a,b){ return (b.year-a.year) || (b.price-a.price); });
+    var cards = list.map(function(u){
+      var name = (tidy(u.make) + ' ' + tidy(u.model)).trim(), url = '/inventory/' + encodeURIComponent(u.id) + '.html', photo = (u.photos||[])[0];
+      return '<article class="card"><a href="'+url+'"><div class="photo '+(photo?'hasImage':'')+'">'+(photo?'<img src="'+esc(photo)+'" alt="'+esc(u.year+' '+name)+'" loading="lazy">':'')+'<span class="badge">'+esc(u.type||'Camper')+'</span></div></a><div class="cardBody"><div class="meta">'+esc(u.year)+' • Pre-owned</div><h3><a href="'+url+'">'+esc(name)+'</a></h3><div class="price">$'+Number(u.price).toLocaleString('en-US')+'</div></div><div class="cardActions"><a class="btn light" href="'+url+'">View details</a></div></article>';
+    }).join('');
+    var body = list.length ? '<div class="grid">'+cards+'</div>' : '<p>No bumper-pull bunkhouse travel trailers are in stock right now. Inventory changes often, so <a href="inventory.html">browse everything we have</a> or call <a href="tel:+13026405353">302-640-5353</a> and we will watch for one.</p>';
+    anchor.insertAdjacentHTML('afterend', '<section class="section inventoryListSection"><div class="wrap"><div class="sectionTitle"><div><h2>Bunkhouse travel trailers in stock now</h2><p>Current prices and photos from our Felton, Delaware lot.</p></div><a class="textLink" href="inventory.html">View all inventory →</a></div>'+body+'</div></section>');
+  }).catch(function(){});
+})();
+</script>
 <section class="priceBand specialCta"><div class="wrap"><div class="eyebrow">OFFER EXPIRES JANUARY 1, 2027</div><div class="actions"><a class="btn light" href="#qualifying">Shop our bunkhouse inventory</a><a class="btn light" href="financing.html">Get pre-approved today</a><a class="btn light" href="trade.html">Get a trade-in quote</a></div><p class="specialSignoff">Callaway Outdoors | Felton, Delaware<br><strong>YOU CAN'T BEAT A CALLAWAY CAMPER!</strong></p></div></section>
 <section class="section" id="terms"><div class="wrap unitSeoCopy specialTerms"><h2>Promotion Terms &amp; Conditions</h2>
 <p>This special is exclusively available on qualifying bumper-pull bunkhouse travel trailers. Fifth wheels and non-bunkhouse models are excluded. Offer expires January 1, 2027.</p>
