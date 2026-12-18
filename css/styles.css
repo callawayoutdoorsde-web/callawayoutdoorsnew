@@ -244,3 +244,29 @@
 
 /* Server-rendered listings on category and area pages: same two-column phone layout as the inventory page */
 @media(max-width:640px){.inventoryListSection .grid.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.inventoryListSection .card{border-radius:12px;min-width:0;box-shadow:0 3px 12px rgba(15,23,42,.06)}.inventoryListSection .photo{height:118px!important}.inventoryListSection .badge{font-size:8px;padding:4px 6px;top:7px;left:7px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventoryListSection .cardBody{padding:10px 10px 8px!important}.inventoryListSection .meta{font-size:9px!important}.inventoryListSection .card h3{font-size:13px!important;line-height:1.18;margin:3px 0 4px;min-height:31px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.inventoryListSection .price{font-size:19px!important;margin:5px 0 2px}.inventoryListSection .monthlyEstimate{font-size:11px!important;margin:2px 0 4px;line-height:1.25}.inventoryListSection .monthlyEstimate span{font-size:8px!important;line-height:1.2}.inventoryListSection .quickSpecs,#inventoryGrid .tags,#inventoryGrid .cardTools{display:none!important}.inventoryListSection .cardActions{padding:0 10px 10px!important;display:block!important}.inventoryListSection .cardActions .btn{display:flex!important;width:100%;padding:8px 5px!important;font-size:10px!important;border-radius:8px}.inventoryListSection .cardActions .btn.dark{display:none!important}.inventoryListSection .cardActions .btn{padding:9px 6px;font-size:12px}}
+
+/* Bunkhouse Blowout Sale (Dec 2026): homepage banner + specials page */
+.specialBanner{background:radial-gradient(circle at 85% 20%,rgba(229,31,45,.22),transparent 40%),linear-gradient(125deg,#0d0f12,#202329);color:#fff;padding:48px 0}
+.specialBannerIn{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:40px;align-items:center}
+.specialBannerPoster{display:block;border-radius:16px;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+.specialPoster img{display:block;width:100%;height:auto}
+.specialBanner h2{font-size:44px;letter-spacing:-.045em;line-height:1.02;margin:8px 0 6px}
+.specialBanner .eyebrow{color:#f0b8b5}
+.specialTagline{font-size:19px;font-weight:800;margin:0 0 16px}
+.specialBannerDeals{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:9px}
+.specialBannerDeals li{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 14px;font-size:15px}
+.specialBannerFine{font-size:13px;opacity:.78;margin:0 0 18px}.specialBannerFine a{color:#fff;text-decoration:underline}
+.specialBannerActions{display:flex;flex-wrap:wrap;gap:10px}
+.specialPagePoster{display:block;max-width:560px;margin:0 auto 28px;border-radius:16px;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.18)}
+.specialOffers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0 10px}
+.specialOffer{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:20px}
+.specialOffer h3{margin:6px 0 8px;font-size:20px;line-height:1.15}
+.specialOfferTag{display:inline-block;background:var(--charcoal);color:#fff;font-weight:900;font-size:12px;letter-spacing:.12em;border-radius:999px;padding:5px 10px}
+.specialOffer .specialOfferAmount{color:var(--hot);font-weight:900;font-size:18px;margin:0 0 8px}
+.specialOffer p,.specialOffer li{font-size:15px;line-height:1.5}
+.specialCta{text-align:center}.specialCta .actions{justify-content:center;margin:14px 0}.specialCta .eyebrow{color:#fff;opacity:.9}
+.specialSignoff{margin:6px 0 0;line-height:1.5}
+.specialTerms p{font-size:14px;color:var(--muted)}
+.specialEnded{background:#fff;color:var(--ink);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+@media(max-width:900px){.specialOffers{grid-template-columns:1fr}}
+@media(max-width:760px){.specialBannerDeals{display:none}.specialBanner{padding:30px 0}.specialBannerIn{grid-template-columns:1fr;gap:22px}.specialBannerPoster{max-width:440px;margin:0 auto}.specialBanner h2{font-size:34px}.specialBannerActions .btn{flex:1;justify-content:center;text-align:center}}
