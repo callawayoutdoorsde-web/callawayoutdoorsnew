@@ -13,8 +13,12 @@ function normalizeSlug(input='') {
   return value.replace(/\.html$/i, '').toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g,'-').replace(/^-|-$/g,'');
 }
 
+// Old addresses whose floorplan code was mistyped in an earlier version of the site.
+// Google still has them; map each to the correct code so the legacy 301 below can find the unit.
+const LEGACY_TYPOS = {'2015-outback-301qb': '2015-outback-301bq'};
+
 function legacyMatch(items, slug) {
-  const tokens = slugTokens(slug);
+  const tokens = slugTokens(LEGACY_TYPOS[slug] || slug);
   const year = tokens.find(t => /^20\d{2}$|^19\d{2}$/.test(t));
   const meaningful = tokens.filter(t => t !== year && t.length >= 3);
   if (!year || !meaningful.length) return null;
