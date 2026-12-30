@@ -15,7 +15,6 @@ const LISTS = {
   '/used-campers-milford-de.html': {filter: 'all', heading: 'Campers in stock near Milford', limit: 12},
   '/used-campers-harrington-de.html': {filter: 'all', heading: 'Campers in stock near Harrington', limit: 12},
   '/used-campers-kent-county-de.html': {filter: 'all', heading: 'Campers in stock in Kent County', limit: 12},
-  '/specials.html': {filter: 'bunkhouse-travel-trailer', heading: 'Bunkhouse travel trailers in stock now', none: 'bumper-pull bunkhouse travel trailers'},
   '/used-campers-delmarva-eastern-shore.html': {filter: 'all', heading: 'Campers in stock now in Felton', limit: 12}
 };
 const MARKER = '<!--inventory-list-->';
@@ -34,7 +33,7 @@ const MATCH = {
   'fifth-wheel': u => /Fifth Wheel/.test(u.type || ''),
   'toy-hauler': u => /Toy Hauler/.test(u.type || ''),
   'bunkhouse': isBunkhouse,
-  // Bunkhouse Blowout Sale: bumper-pull bunkhouse travel trailers only (fifth wheels and toy haulers excluded).
+  // Bumper-pull bunkhouse travel trailers only (fifth wheels and toy haulers excluded); kept for future specials.
   'bunkhouse-travel-trailer': u => isBunkhouse(u) && (u.type || 'Travel Trailer') === 'Travel Trailer'
 };
 
